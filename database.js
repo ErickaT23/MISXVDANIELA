@@ -598,28 +598,8 @@ function buildSpecialGroupRecord(payload) {
 }
 
 async function getGroupDeviceStatus(arg1, arg2, arg3) {
-  const parsed = parseEventGuestDeviceArgs(arg1, arg2, arg3);
-  const eventId = parsed.eventId;
-  const guestId = String(parsed.guestId || "").trim();
-  const deviceKey = sanitizeFirebaseKey(parsed.deviceKey);
-
-  if (!guestId || !deviceKey) return null;
-
-  const snapshot = await get(getSpecialGroupRef(eventId, guestId));
-  if (!snapshot.exists()) return null;
-
-  const data = snapshot.val() || {};
-  const dispositivos = data.dispositivos && typeof data.dispositivos === "object"
-    ? data.dispositivos
-    : {};
-  const existingDevice = dispositivos[deviceKey];
-  if (!existingDevice || typeof existingDevice !== "object") return null;
-
-  return {
-    confirmado: true,
-    respuesta: String(existingDevice.respuesta || "").toLowerCase() === "si" ? "si" : "no",
-    codigo: existingDevice.codigo ? String(existingDevice.codigo) : null
-  };
+  // El grupo 47 permite registrar varias personas desde el mismo dispositivo.
+  return null;
 }
 
 async function saveGroupConfirmation(arg1, arg2, arg3) {
@@ -652,11 +632,6 @@ async function saveGroupConfirmation(arg1, arg2, arg3) {
         : {};
       const registros = Array.isArray(state.registros) ? state.registros.slice() : [];
 
-      const existingDevice = dispositivos[deviceKey];
-      if (existingDevice && existingDevice.confirmado) {
-        return;
-      }
-
       const capacidadTotal = 50;
       const confirmados = Math.max(0, Number(state.confirmados) || 0);
       const noAsistiran = Math.max(0, Number(state.noAsistiran) || 0);
@@ -688,6 +663,8 @@ async function saveGroupConfirmation(arg1, arg2, arg3) {
 
         registros.push({
           deviceKey,
+          nombre: String((payload && payload.nombre) || "").trim(),
+          pasesAsignados: 1,
           respuesta: "si",
           codigo,
           cantidadConfirmada: 1,
@@ -724,6 +701,8 @@ async function saveGroupConfirmation(arg1, arg2, arg3) {
 
       registros.push({
         deviceKey,
+        nombre: String((payload && payload.nombre) || "").trim(),
+        pasesAsignados: 1,
         respuesta: "no",
         codigo: null,
         cantidadConfirmada: 0,
@@ -754,18 +733,6 @@ async function saveGroupConfirmation(arg1, arg2, arg3) {
     const dispositivos = snapshotData && snapshotData.dispositivos && typeof snapshotData.dispositivos === "object"
       ? snapshotData.dispositivos
       : {};
-    const existingDevice = dispositivos[deviceKey];
-
-    if (existingDevice && existingDevice.confirmado) {
-      throw createRsvpError("RSVP_ALREADY_CONFIRMED_DEVICE", "RSVP_ALREADY_CONFIRMED_DEVICE", {
-        existingData: {
-          respuesta: String(existingDevice.respuesta || "").toLowerCase() === "si" ? "si" : "no",
-          codigo: existingDevice.codigo || null,
-          confirmado: true
-        }
-      });
-    }
-
     const confirmados = Math.max(0, Number(snapshotData && snapshotData.confirmados) || 0);
     const noAsistiran = Math.max(0, Number(snapshotData && snapshotData.noAsistiran) || 0);
     if (confirmados + noAsistiran >= 50) {

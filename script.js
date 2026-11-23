@@ -377,6 +377,7 @@ const InvitadoApp = {
         const isPlural = displayPases >= 2;
         const invitationTitle = document.querySelector('#rsvp-section .section-head h3');
         const invitationMessage = document.querySelector('.invitado-mensaje');
+        const rsvpIntro = document.querySelector('#rsvp-section .rsvp-intro');
 
         if (invitationTitle) {
             invitationTitle.textContent = isPlural
@@ -387,6 +388,11 @@ const InvitadoApp = {
             invitationMessage.textContent = isPlural
                 ? 'Son muy especiales para nosotros'
                 : 'Eres muy especial para nosotros';
+        }
+        if (rsvpIntro) {
+            rsvpIntro.textContent = isPlural
+                ? 'Confirmen su asistencia para brindarles una experiencia inolvidable.'
+                : 'Confirma tu asistencia para brindarte una experiencia inolvidable.';
         }
 
         if (nombreEl) {
@@ -998,7 +1004,7 @@ function initRSVP() {
     }
 
     function showPermanentMessage(respuesta) {
-        const message = confirmationMessages[respuesta] || confirmationMessages.no;
+        const message = getConfirmationMessage(respuesta);
         if (finalMessage) {
             finalMessage.textContent = message;
         }
@@ -1014,6 +1020,24 @@ function initRSVP() {
         setFormLocked(true);
         setConfirmedFormVisibility(true);
         setIntroMessageForConfirmed(true);
+    }
+
+    function resetSpecialGroupForm() {
+        if (guestId !== specialGroupId) return;
+
+        formLocked = false;
+        form.classList.remove('is-locked');
+        setConfirmedFormVisibility(false);
+        setIntroMessageForConfirmed(false);
+        if (successMessage) successMessage.style.display = 'none';
+
+        const nameInput = document.getElementById('rsvp-name');
+        if (nameInput) nameInput.value = '';
+        const responseYes = document.getElementById('rsvp-response-yes');
+        const responseNo = document.getElementById('rsvp-response-no');
+        if (responseYes) responseYes.checked = false;
+        if (responseNo) responseNo.checked = false;
+        if (submitBtn) submitBtn.disabled = false;
     }
 
     async function getExistingConfirmation(guestId) {
@@ -1046,6 +1070,18 @@ function initRSVP() {
     const guestData = InvitadoApp.getData() || {};
     const guestId = String(guestData.id || 'default');
     const maxAllowedCount = guestId === specialGroupId ? 1 : Math.max(1, Number(guestData.pases) || 1);
+    const isPluralGuest = maxAllowedCount >= 2;
+
+    function getConfirmationMessage(respuesta) {
+        if (respuesta === 'si') {
+            return isPluralGuest
+                ? 'Gracias por confirmar su asistencia. Nos vemos pronto.'
+                : confirmationMessages.si;
+        }
+        return isPluralGuest
+            ? 'Lamentamos que no puedan acompañarnos, los extrañaremos.'
+            : confirmationMessages.no;
+    }
 
     async function checkConfirmedStatusOnLoad() {
         if (previewMode) {
@@ -1114,7 +1150,8 @@ function initRSVP() {
                 'Mi respuesta para los XV de Daniela es: ' + (respuesta === 'si' ? 'Sí asistiré.' : 'No podré asistir.')
             ].join(' ');
             const whatsappUrl = 'https://wa.me/50250161235?text=' + encodeURIComponent(whatsappMessage);
-            showResultPopup(confirmationMessages[respuesta], false, whatsappUrl);
+            showResultPopup(getConfirmationMessage(respuesta), false, whatsappUrl);
+            resetSpecialGroupForm();
         } catch (error) {
             if (error && (error.code === 'RSVP_ALREADY_CONFIRMED' || error.code === 'RSVP_ALREADY_CONFIRMED_DEVICE')) {
                 const existingRecord = (error.existingData && error.existingData.confirmado)
@@ -1129,7 +1166,7 @@ function initRSVP() {
                     } else if (guestId === specialGroupId && existingResponse === 'no') {
                         showResultPopup('Lamentamos que no puedas acompañarnos, te extrañaremos');
                     } else {
-                        showResultPopup(confirmationMessages[existingResponse]);
+                        showResultPopup(getConfirmationMessage(existingResponse));
                     }
                     return;
                 }

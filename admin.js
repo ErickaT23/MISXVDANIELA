@@ -158,7 +158,8 @@
             if (idNumber > maxId) maxId = idNumber;
         });
 
-        return maxId + 1;
+        const nextId = maxId + 1;
+        return nextId === 47 ? 48 : nextId;
     }
 
     function createGuestId() {

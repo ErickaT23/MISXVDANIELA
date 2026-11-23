@@ -126,12 +126,12 @@ function buildGroupRows(groupConfirmation) {
         const response = normalizeResponse(record && record.respuesta);
         const suffix = formatGroupEntrySuffix(index);
         const code = String(record && record.codigo || "").trim();
-        const baseName = String(record && record.nombre || groupConfirmation.nombre || "").trim();
+        const baseName = String(record && record.nombre || "").trim();
 
         return {
             id: "47" + suffix,
             nombre: code ? baseName + " (Código: " + code + ")" : baseName,
-            pasesAsignados: 1,
+            pasesAsignados: Math.max(1, Number(record && record.pasesAsignados) || 1),
             respuesta: response,
             cantidadConfirmada: response === "si" ? 1 : 0,
             fechaConfirmacion: Number(record && record.fechaConfirmacion) || groupConfirmation.fechaConfirmacion || null,

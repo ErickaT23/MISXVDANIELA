@@ -698,8 +698,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     syncFilterButtons();
 
-    const initialRows = buildRows([], fallbackGuestDirectory);
-    updateDashboard(initialRows);
+    renderTable([], "Cargando confirmaciones...");
 
     subscribeToConfirmations(
         activeEventId,

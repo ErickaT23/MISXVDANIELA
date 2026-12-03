@@ -102,7 +102,7 @@ function normalizeConfirmation(record) {
         capacidadTotal: groupCapacidadTotal,
         confirmados: groupConfirmados,
         noAsistiran: groupNoAsistiran,
-        pendientes: Math.max(0, (groupCapacidadTotal || 0) - groupConfirmados),
+        pendientes: Math.max(0, groupCapacidadTotal - groupConfirmados - groupNoAsistiran),
         registros: Array.isArray(record && record.registros)
             ? record.registros
             : (record && record.registros && typeof record.registros === "object"

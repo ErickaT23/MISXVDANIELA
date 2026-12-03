@@ -1,4 +1,9 @@
-import { subscribeToConfirmations, subscribeToInvitados } from "./database.js";
+import {
+    getAllConfirmations,
+    getInvitados,
+    subscribeToConfirmations,
+    subscribeToInvitados
+} from "./database.js";
 
 const guestDirectorySeed = (window.config && window.config.guestDirectory) || {};
 
@@ -191,7 +196,7 @@ function buildRows(confirmations, guestDirectory) {
         rows.push({ ...confirmation, activo: true });
     });
 
-    return rows.sort((a, b) => compareGuestIds(a && a.id, b && b.id));
+    return rows.filter(Boolean).sort((a, b) => compareGuestIds(a && a.id, b && b.id));
 }
 
 function formatConfirmationDate(value) {
@@ -397,6 +402,7 @@ function renderDesktopTable(rows, emptyMessage) {
     tableBody.replaceChildren();
 
     rows.forEach((row) => {
+        if (!row) return;
         const tr = document.createElement("tr");
 
         const idTd = document.createElement("td");
@@ -453,6 +459,7 @@ function renderMobileCards(rows, emptyMessage) {
     mobileList.replaceChildren();
 
     rows.forEach((row) => {
+        if (!row) return;
         const card = document.createElement("article");
         card.className = "confirmation-card";
 
@@ -665,10 +672,16 @@ document.addEventListener("DOMContentLoaded", function () {
     async function forceSyncNow() {
         if (syncButton) syncButton.disabled = true;
         try {
-            const [confirmations, invitados] = await Promise.all([
-                window.RSVPDatabase.getAllConfirmations(activeEventId),
-                window.RSVPDatabase.getInvitados(activeEventId)
+            const [confirmationsResult, invitadosResult] = await Promise.allSettled([
+                getAllConfirmations(activeEventId),
+                getInvitados(activeEventId)
             ]);
+            const confirmations = confirmationsResult.status === "fulfilled"
+                ? confirmationsResult.value
+                : [];
+            const invitados = invitadosResult.status === "fulfilled"
+                ? invitadosResult.value
+                : [];
             confirmationsState = Array.isArray(confirmations) ? confirmations : [];
             const invitadosArray = Array.isArray(invitados) ? invitados : [];
             hasRemoteGuestSource = invitadosArray.length > 0;
@@ -725,4 +738,6 @@ document.addEventListener("DOMContentLoaded", function () {
             console.error("Error al sincronizar invitados:", error);
         }
     );
+
+    forceSyncNow();
 });

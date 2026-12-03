@@ -507,7 +507,7 @@ function renderMobileCards(rows, emptyMessage) {
         const pendingValue = document.createElement("strong");
         pendingValue.textContent = row.isGroupPool
             ? String(Math.max(0, Number(row.pendientes) || 0))
-            : "--";
+            : (responseValue === "pendiente" ? String(Number(row.pasesAsignados) || 0) : "--");
         linePending.append(pendingLabel, pendingValue);
 
         const lineNo = document.createElement("div");
@@ -517,7 +517,7 @@ function renderMobileCards(rows, emptyMessage) {
         const noValue = document.createElement("strong");
         noValue.textContent = row.isGroupPool
             ? String(Math.max(0, Number(row.noAsistiran) || 0))
-            : "--";
+            : (responseValue === "no" ? String(Number(row.pasesAsignados) || 0) : "--");
         lineNo.append(noLabel, noValue);
 
         const lineDate = document.createElement("div");

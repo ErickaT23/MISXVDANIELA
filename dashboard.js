@@ -127,7 +127,8 @@ function buildGroupRows(groupConfirmation) {
         ? groupConfirmation.registros
         : [];
 
-    return records.map((record, index) => {
+    return Array.from({ length: records.length }, (_, index) => {
+        const record = records[index] || {};
         const response = normalizeResponse(record && record.respuesta);
         const suffix = formatGroupEntrySuffix(index);
         const code = String(record && record.codigo || "").trim();
@@ -196,7 +197,7 @@ function buildRows(confirmations, guestDirectory) {
         rows.push({ ...confirmation, activo: true });
     });
 
-    return rows.filter(Boolean).sort((a, b) => compareGuestIds(a && a.id, b && b.id));
+    return rows.sort((a, b) => compareGuestIds(a && a.id, b && b.id));
 }
 
 function formatConfirmationDate(value) {

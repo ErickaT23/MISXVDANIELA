@@ -129,6 +129,13 @@ function buildGroupRows(groupConfirmation) {
 
     return Array.from({ length: records.length }, (_, index) => {
         const record = records[index] || {};
+        const hasName = String(record.nombre || "").trim() !== "";
+        const hasCode = String(record.codigo || "").trim() !== "";
+        const hasResponse = String(record.respuesta || "").trim() !== "";
+        const hasDate = Number(record.fechaConfirmacion) > 0;
+
+        if (!hasName && !hasCode && !hasResponse && !hasDate) return null;
+
         const response = normalizeResponse(record && record.respuesta);
         const suffix = formatGroupEntrySuffix(index);
         const code = String(record && record.codigo || "").trim();
@@ -144,7 +151,7 @@ function buildGroupRows(groupConfirmation) {
             activo: true,
             isGroupEntry: true
         };
-    });
+    }).filter(Boolean);
 }
 
 function buildRows(confirmations, guestDirectory) {

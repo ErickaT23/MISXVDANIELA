@@ -718,7 +718,7 @@ async function saveGroupConfirmation(arg1, arg2, arg3) {
         capacidadTotal,
         confirmados,
         noAsistiran: noAsistiran + 1,
-        pendientes: Math.max(0, capacidadTotal - confirmados - noAsistiran),
+        pendientes: Math.max(0, capacidadTotal - confirmados - noAsistiran - 1),
         codigosEmitidos,
         dispositivos,
         registros,
